@@ -5,7 +5,7 @@ on:
     # Alle 20 Minuten kurz anklopfen (GitHub lässt geplante Läufe oft ausfallen).
     # Ob wirklich ein Lauf fällig ist, entscheidet der "gate"-Job anhand von
     # post_hours in config.yaml (deutsche Zeit). Nachts passiert nichts.
-    - cron: "7,27,47 8-22 * * *"
+    - cron: "7,27,47 * * * *"   # rund um die Uhr anklopfen – GitHub lässt viele Anstöße ausfallen
   workflow_dispatch:
     inputs:
       dry_run:

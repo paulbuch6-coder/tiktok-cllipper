@@ -29,22 +29,26 @@ def mark_run() -> None:
 
 
 def due(now: dt.datetime | None = None) -> tuple[bool, str]:
+    """Fällig, wenn der letzte Postzeitpunkt (heute oder gestern) noch nicht erledigt ist.
+    Verpasste Termine werden beim nächsten Anstoß nachgeholt – egal wie spät –,
+    weil GitHub den Zeitplan oft stundenlang verschleppt."""
     cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
     hours = sorted(int(h) for h in cfg.get("post_hours", [11, 13, 15, 17, 19, 21]))
     now = (now or dt.datetime.now(dt.timezone.utc)).astimezone(TZ)
-    slots = [now.replace(hour=h, minute=0, second=0, microsecond=0) for h in hours]
+    slots = []
+    for day in (now - dt.timedelta(days=1), now):
+        slots += [day.replace(hour=h, minute=0, second=0, microsecond=0) for h in hours]
     past = [s for s in slots if s <= now]
-    if not past:
-        return False, f"{now:%H:%M} – noch kein Postzeitpunkt heute"
     slot = past[-1]
-    if now - slot > dt.timedelta(minutes=110):
-        return False, f"{now:%H:%M} – Zeitpunkt {slot:%H:%M} zu lange her, warte auf den nächsten"
     last = last_run()
     if last and last.astimezone(TZ) >= slot - dt.timedelta(minutes=15):
-        return False, f"{now:%H:%M} – Zeitpunkt {slot:%H:%M} schon erledigt"
+        return False, f"{now:%d.%m %H:%M} – Termin {slot:%d.%m %H:%M} schon erledigt"
     if last and now - last.astimezone(TZ) < dt.timedelta(minutes=45):
-        return False, f"{now:%H:%M} – letzter Lauf erst vor Kurzem"
-    return True, f"{now:%H:%M} – Zeitpunkt {slot:%H:%M} ist fällig"
+        return False, f"{now:%d.%m %H:%M} – letzter Lauf erst vor Kurzem"
+    late = now - slot
+    note = f" (nachgeholt, {late.seconds // 3600} Std. {late.seconds % 3600 // 60} Min. später)" \
+        if late > dt.timedelta(minutes=30) else ""
+    return True, f"{now:%d.%m %H:%M} – Termin {slot:%d.%m %H:%M} ist fällig{note}"
 
 
 if __name__ == "__main__":
