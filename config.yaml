@@ -11,7 +11,7 @@ compilation:
   fallback:
     daily_guarantee: true
     min_moments: 3
-    gaming_fallback: true
+    gaming_fallback: false   # nicht nötig – Thema ist ohnehin "alle Streamer-Momente"
     gaming_overrides:
       game_keyword: "Gaming"
       teaser_title: "TOP {n} {game} MOMENTE HEUTE – WARTET AUF #1"
@@ -21,9 +21,11 @@ compilation:
   moment_max_seconds: 15     # Länge pro Moment (um den Höhepunkt herum)
   max_per_streamer: 2        # max. Momente desselben Streamers in einem Video
   teaser_seconds: 2.0
-  max_static_ratio: 0.6      # Spielbild (Bildmitte) zu mehr als 60 % unbewegt -> raus (Menü, Pause, Labern)
+  max_static_ratio: 0.6      # Bild zu mehr als 60 % unbewegt -> raus (Menü, Ladebildschirm, Standbild)
   max_big_face_ratio: 0.5    # großes Gesicht in >50 % der Bilder -> raus (Vollbild-Kamera, nur Labern)
-  game_keyword: "GTA 6"
+  game_keyword: "Streamer"   # Thema: Top 5 Streamer-Momente des Tages (egal welche Kategorie)
+  keyword_line: "Twitch Deutschland – die besten Streamer Momente"
+  require_gameplay: false    # true = nur echtes Spielgeschehen (Labern fliegt raus)
   # Sprecher (deutsche Stimme, kostenlos): sagt vor jedem Moment den Platz an
   voiceover: true
   voice:
@@ -71,11 +73,12 @@ compilation:
     herrbergmann: "Herr Bergmann"
   teaser_title: "TOP {n} {game} MOMENTE HEUTE – WARTET AUF #1"
   caption_openers:
-    - "Die {game} Momente des Tages 😳 Wartet auf #1…"
-    - "Top 5 {game} Momente von heute 💀"
-    - "Das ist heute in {game} passiert 😭"
-    - "Die krassesten {game} Clips von heute – #1 ist unfassbar 🤯"
-    - "Deutsche Streamer vs. {game} – die Top 5 von heute 🔥"
+    - "Die Streamer-Momente des Tages 😳 Wartet auf #1…"
+    - "Top 5 Streamer-Momente von heute 💀"
+    - "Das ist heute auf Twitch passiert 😭"
+    - "Die krassesten Twitch-Clips von heute – #1 ist unfassbar 🤯"
+    - "Deutsche Streamer, heute komplett eskaliert – die Top 5 🔥"
+    - "Twitch Deutschland heute: die 5 besten Momente 🎬"
   caption_ctas:
     - "Welcher war euer Favorit? 👇"
     - "Wer hätte Platz 1 verdient? 👇"
@@ -83,8 +86,13 @@ compilation:
     - "Folgen für jeden Tag die besten Momente 🎬"
     - "Falsche Reihenfolge? Diskutiert 👇"
   max_hashtags: 6
-  hashtags_core: ["#gta6"]
-  hashtags_pool: ["#gtavi", "#gta6deutsch", "#gta6clips", "#twitchclips", "#vicecity", "#gaming", "#fürdich"]
+  hashtags_core: ["#twitchclips"]
+  hashtags_pool: ["#streamer", "#twitchdeutschland", "#fürdich", "#lustig", "#fyp", "#deutsch"]
+  game_hashtags:
+    "Grand Theft Auto VI": "#gta6"
+    "Grand Theft Auto V": "#gtarp"
+    "Just Chatting": "#justchatting"
+    "IRL": "#irl"
 
 # ============================================================
 #  TikTok Auto-Clipper – Einstellungen
@@ -99,8 +107,8 @@ compilation:
 #   - "Grand Theft Auto VI"
 games:
   - "Grand Theft Auto VI"
-game_bonus: 4            # GTA-Release: GTA-Clips zählen 4x -> fast immer vorne
-only_focus_games: true   # GTA-Release: AUSSCHLIESSLICH GTA VI
+game_bonus: 1.5          # GTA-Clips leicht bevorzugt, solange der Hype läuft
+only_focus_games: false  # alle Kategorien: Just Chatting, IRL, GTA, andere Spiele …
 
 # Große deutsche Streamer (Twitch-Login, klein). Deren Top-Clips werden jeden Lauf geprüft.
 # Unbekannte Namen werden einfach ignoriert. Liste beliebig erweitern/kürzen.
@@ -140,7 +148,7 @@ top_streamers:
   - tanzverbot
 
 # Zusätzlich: die N deutschsprachigen Streams, die GERADE live die meisten Zuschauer haben.
-live_top_n: 15            # zusätzlich die 15 größten deutschen Live-Streams (zum Auffüllen)
+live_top_n: 25            # zusätzlich die 25 größten deutschen Live-Streams
 
 # Optional: NUR diese Streamer (überschreibt alles oben). Leer = aus.
 streamers_allowlist: []

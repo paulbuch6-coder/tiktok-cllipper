@@ -95,6 +95,13 @@ def build_caption(cfg: dict, moments: list[dict]) -> str:
     tags = list(cc.get("hashtags_core") or ["#gta6"])
     pool = list(cc.get("hashtags_pool") or [])
     random.shuffle(pool)
+    # Hashtags der Spiele/Kategorien, die im Video vorkommen (z. B. #gta6, #justchatting)
+    gmap = cc.get("game_hashtags") or {}
+    for g in dict.fromkeys(m.get("_game_name", "") for m in moments):
+        if g and len(tags) < 3:
+            tag = gmap.get(g) or ("#" + re.sub(r"[^a-z0-9]", "", g.lower()))
+            if tag not in tags and len(tag) > 2:
+                tags.append(tag)
     for s in streamers[:2]:
         tags.append("#" + re.sub(r"[^a-z0-9_]", "", s.lower()))
     for t in pool:
@@ -106,7 +113,7 @@ def build_caption(cfg: dict, moments: list[dict]) -> str:
         first.format(game=game),
         cta,
         f"Mit {who}",
-        f"{game} deutsch – beste Twitch Momente",
+        cc.get("keyword_line", "{game} deutsch – beste Twitch Momente").format(game=game),
         " ".join(tags),
     ])
 
@@ -145,9 +152,14 @@ def run_compilation(cfg: dict, args, state: list[dict], candidates: list[dict], 
             # Schnell-Check VOR den Untertiteln: läuft rund um den Höhepunkt echtes Gameplay?
             loud_ms = video.find_cover_ms(src)
             rough_start = max(min(loud_ms / 1000 - seg_max + 8, dur - seg_max), 0)
-            ok, why = video.gameplay_check(src, rough_start, min(seg_max, dur),
-                                           float(cc.get("max_static_ratio", 0.6)),
-                                           float(cc.get("max_big_face_ratio", 0.5)))
+            if cc.get("require_gameplay", False):
+                ok, why = video.gameplay_check(src, rough_start, min(seg_max, dur),
+                                               float(cc.get("max_static_ratio", 0.6)),
+                                               float(cc.get("max_big_face_ratio", 0.5)))
+            else:  # Streamer-Momente: Reden ist ok – nur Menüs/Ladebildschirme/Standbilder raus
+                st = video.static_ratio(src, rough_start, min(seg_max, dur))
+                ok, why = st <= float(cc.get("max_static_ratio", 0.6)), \
+                    f"Standbild/Menü ({st:.0%} des Bildes unbewegt)"
             if not ok:
                 print("⏭ Übersprungen:", why)
                 continue
