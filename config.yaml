@@ -4,21 +4,20 @@
 mode: "compilation"
 
 compilation:
-  moments: 5                 # so viele Momente pro Video
-  min_moments: 5             # Qualität vor Menge: weniger gute Momente -> dieser Termin fällt aus
+  moments: 3                 # Top 3: kürzer (~35-40 s) -> mehr Leute schauen bis zum Ende
+  min_moments: 3             # weniger gute Momente -> dieser Termin fällt aus
   # Tages-Garantie: Gab es bis zum letzten Termin (19 Uhr) noch kein Video, dann
   # 1) Top 3 statt Top 5, 2) notfalls Gaming allgemein statt nur GTA.
   fallback:
     daily_guarantee: true
-    min_moments: 3
+    min_moments: 2
     gaming_fallback: false   # nicht nötig – Thema ist ohnehin "alle Streamer-Momente"
     gaming_overrides:
       game_keyword: "Gaming"
-      teaser_title: "TOP {n} {game} MOMENTE HEUTE – WARTET AUF #1"
       hashtags_core: ["#gaming"]
       hashtags_pool: ["#twitchclips", "#twitchdeutschland", "#gamingclips", "#fürdich", "#streamer", "#lustig"]
   reserve: 10                # so viele Ersatz-Kandidaten werden zusätzlich geprüft
-  moment_max_seconds: 15     # Länge pro Moment (um den Höhepunkt herum)
+  moment_max_seconds: 12     # Länge pro Moment (um den Höhepunkt herum)
   max_per_streamer: 2        # max. Momente desselben Streamers in einem Video
   teaser_seconds: 2.0
   max_static_ratio: 0.6      # Bild zu mehr als 60 % unbewegt -> raus (Menü, Ladebildschirm, Standbild)
@@ -71,14 +70,22 @@ compilation:
     xrohat: "Rohat"
     bastighg: "Basti"
     herrbergmann: "Herr Bergmann"
-  teaser_title: "TOP {n} {game} MOMENTE HEUTE – WARTET AUF #1"
+  # Teaser ganz am Anfang: zeigt konkret, WAS bei #1 passiert (Titel, Zitat oder Hook)
+  teaser_title: "#1: {hook}"
+  teaser_fallback_hooks:
+    - "{name} RASTET KOMPLETT AUS"
+    - "{name} KANN NICHT MEHR"
+    - "DAS HAT {name} NICHT KOMMEN SEHEN"
+    - "{name} WIRD KOMPLETT ZERSTÖRT"
+    - "WAS MACHT {name} DA?!"
+    - "{name} ESKALIERT LIVE"
   caption_openers:
     - "Die Streamer-Momente des Tages 😳 Wartet auf #1…"
-    - "Top 5 Streamer-Momente von heute 💀"
+    - "Top {n} Streamer-Momente von heute 💀"
     - "Das ist heute auf Twitch passiert 😭"
     - "Die krassesten Twitch-Clips von heute – #1 ist unfassbar 🤯"
-    - "Deutsche Streamer, heute komplett eskaliert – die Top 5 🔥"
-    - "Twitch Deutschland heute: die 5 besten Momente 🎬"
+    - "Deutsche Streamer, heute komplett eskaliert – die Top {n} 🔥"
+    - "Twitch Deutschland heute: die {n} besten Momente 🎬"
   caption_ctas:
     - "Welcher war euer Favorit? 👇"
     - "Wer hätte Platz 1 verdient? 👇"
@@ -107,7 +114,7 @@ compilation:
 #   - "Grand Theft Auto VI"
 games:
   - "Grand Theft Auto VI"
-game_bonus: 1.5          # GTA-Clips leicht bevorzugt, solange der Hype läuft
+game_bonus: 2.5          # GTA-Clips deutlich bevorzugt (laufen bei dir am besten)
 only_focus_games: false  # alle Kategorien: Just Chatting, IRL, GTA, andere Spiele …
 
 # Große deutsche Streamer (Twitch-Login, klein). Deren Top-Clips werden jeden Lauf geprüft.
@@ -118,6 +125,9 @@ only_top_streamers: true
 # Top-Streamer haben trotzdem Vorrang (ihre Clips zählen x-fach im Ranking).
 top_streamers_backfill: true
 top_streamer_bonus: 3.0
+# Extra-Gewicht für einzelne Streamer (zusätzlich zum Top-Bonus). Monte läuft bei dir am besten.
+streamer_bonus:
+  montanablack88: 1.8
 
 top_streamers:
   - montanablack88

@@ -52,6 +52,8 @@ def score(clip: dict, cfg: dict | None = None, focus_games: set | None = None) -
         tops = {x.lower() for x in (cfg.get("top_streamers") or [])}
         if clip.get("broadcaster_name", "").lower() in tops:
             s *= float(cfg.get("top_streamer_bonus", 3.0))
+    extra = {k.lower(): v for k, v in (cfg.get("streamer_bonus") or {}).items()} if cfg else {}
+    s *= float(extra.get(clip.get("broadcaster_name", "").lower(), 1.0))
     return s
 
 

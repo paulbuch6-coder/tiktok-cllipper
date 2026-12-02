@@ -110,12 +110,34 @@ def build_caption(cfg: dict, moments: list[dict]) -> str:
         if t not in tags:
             tags.append(t)
     return "\n".join([
-        first.format(game=game),
+        first.format(game=game, n=len(moments)),
         cta,
         f"Mit {who}",
         cc.get("keyword_line", "{game} deutsch – beste Twitch Momente").format(game=game),
         " ".join(tags),
     ])
+
+
+def teaser_hook(cfg: dict, clip: dict, words: list, total: int) -> str:
+    """Konkreter Hook für den Anfang: WAS passiert bei #1 – statt immer 'Wartet auf #1'.
+    1) aussagekräftiger Twitch-Titel, 2) stärkstes Zitat aus dem Clip, 3) Streamer-Hook."""
+    from .captions import best_quote
+    from .run import good_title
+    from .voice import spoken_name
+    cc = cfg.get("compilation") or {}
+    name = spoken_name(cfg, clip["broadcaster_name"]).upper()
+    t = (clip.get("title") or "").strip()
+    if good_title(t) and len(t.split()) >= 3:
+        hook = t
+    else:
+        q = best_quote(words)
+        if q and 3 <= len(q.split()) <= 9:
+            hook = f"{name}: „{q}“"
+        else:
+            tpls = cc.get("teaser_fallback_hooks") or ["{name} RASTET KOMPLETT AUS"]
+            hook = random.choice(tpls).format(name=name)
+    tpl = cc.get("teaser_title", "#1: {hook}")
+    return tpl.format(hook=hook, n=total, game=cc.get("game_keyword", "").upper(), name=name)
 
 
 def run_compilation(cfg: dict, args, state: list[dict], candidates: list[dict], mode: str,
@@ -228,8 +250,8 @@ def run_compilation(cfg: dict, args, state: list[dict], candidates: list[dict], 
         teaser_len = max(teaser_len, voice.duration(voice_lines[0]) + 0.5)
     dur1 = video.probe_duration(src1)
     t_start = min(max(loud1 / 1000 - teaser_len * 0.6, 0), max(dur1 - teaser_len, 0))
-    teaser_title = cc.get("teaser_title", "TOP {n} {game} MOMENTE HEUTE – WARTET AUF #1").format(
-        n=total, game=cc.get("game_keyword", "GTA 6").upper())
+    teaser_title = teaser_hook(cfg, c1, words1, total)
+    print("Teaser-Hook:", teaser_title)
     parts.append(with_voice(_segment(cfg, src1, words1, loud1, t_start, teaser_len, teaser_title,
                                      "", tmp / "00_teaser.mp4", captions=False), 0))
 
